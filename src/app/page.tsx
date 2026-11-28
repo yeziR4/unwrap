@@ -1,69 +1,94 @@
-import Image from "next/image";
+import Link from "next/link";
+import { HeroCard, LivePrices, SentGifts } from "@/components/HomeIslands";
+
+const steps = [
+  {
+    title: "Pick a stock and an amount",
+    body: "Apple, NVIDIA, the S&P 500 and 1,600 more, from $2. Add a note and choose the wrapping.",
+  },
+  {
+    title: "Pay, and we buy it",
+    body: "Send USDC to the gift's own wallet. The stock is bought at the market price the moment your payment lands.",
+  },
+  {
+    title: "They unwrap it with a link",
+    body: "No app and no sign-up. One tap creates their wallet on their own device and the stock moves into it.",
+  },
+];
+
+const promises = [
+  {
+    title: "Theirs, not ours",
+    body: "The recipient's wallet needs a key that never leaves their device. We can place orders for them, but we cannot sign one.",
+  },
+  {
+    title: "Unclaimed? Refunded",
+    body: "If nobody opens the gift in 30 days, the stock is sold and the money goes back to the wallet that paid.",
+  },
+  {
+    title: "A real fill, with a receipt",
+    body: "Every gift shows the shares bought, the price, the fee and the on-chain transaction.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      <section className="mx-auto grid max-w-5xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-16 md:grid-cols-[1.05fr_0.95fr]">
+        <div className="animate-rise">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-xs font-semibold text-soft">
+            <span className="h-1.5 w-1.5 rounded-full bg-ribbon" /> Built on the True Markets Gateway
           </p>
+          <h1 className="font-display text-[2.6rem] font-semibold leading-[1.04] tracking-tight sm:text-6xl">
+            Give a share,
+            <br />
+            not a gift card.
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-soft">
+            Send someone real Apple, NVIDIA or S&amp;P 500 stock with a link. They open it, tap once, and own it.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/new" className="inline-flex h-13 items-center rounded-full bg-ribbon px-7 text-base font-semibold text-white shadow-card transition hover:bg-ribbon-dark active:scale-[0.98]">
+              Send a gift
+            </Link>
+            <Link href="/new?demo=1" className="inline-flex h-13 items-center rounded-full border border-line bg-card px-6 text-base font-semibold transition hover:border-ink/30 active:scale-[0.98]">
+              Try a demo gift
+            </Link>
+          </div>
+          <p className="mt-3 text-xs text-faint">The demo uses live prices and no money. It takes about a minute.</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <HeroCard />
+      </section>
+
+      <LivePrices />
+      <SentGifts />
+
+      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <h2 className="font-display text-3xl font-semibold tracking-tight">How it works</h2>
+        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="rounded-3xl border border-line bg-card p-6 shadow-card">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-display text-lg font-semibold text-paper">{index + 1}</span>
+              <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-soft">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 pb-6 sm:px-6">
+        <div className="rounded-[2rem] bg-ink px-6 py-10 text-paper sm:px-10">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Built to be trusted with a gift</h2>
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+            {promises.map((promise) => (
+              <div key={promise.title}>
+                <h3 className="text-lg font-semibold text-gold">{promise.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-paper/70">{promise.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

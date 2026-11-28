@@ -1,0 +1,87 @@
+# Submission kit
+
+Everything to paste into DevSpot, plus the video script. Items marked **TODO** need the live deployment and a real trade first.
+
+## Project name
+
+Unwrap
+
+## Tagline
+
+Give a share, not a gift card: send tokenized U.S. stocks as a link.
+
+## Project summary
+
+Unwrap lets anyone gift a piece of Apple, NVIDIA or the S&P 500 with a link. The giver needs no account. The recipient needs no app, no sign-up and no seed phrase.
+
+THE PROBLEM
+
+Gifting stock today means a brokerage account on both sides, paperwork, and days of waiting. So people give gift cards instead, which lose value the moment they are bought.
+
+HOW IT WORKS
+
+1. The giver picks a stock and an amount (from $2), adds a note and chooses the wrapping.
+2. Unwrap creates a True Markets Gateway user for that gift alone. The giver pays by sending USDC to its wallet.
+3. The moment the payment lands, Unwrap buys the stock with a Gateway market order and hands the giver a link.
+4. The recipient opens the link and unwraps the gift. One tap creates a wallet on their own device and a Gateway transfer moves the stock into it.
+5. If nobody claims the gift in 30 days, the stock is sold and the USDC is sent back to the wallet that paid.
+
+WHAT MAKES IT DIFFERENT
+
+- A wallet per gift. Each gift is its own Gateway user with its own signer key, derived on the server from one secret. No per-gift key is stored anywhere.
+- The recipient really owns it. Their signer key is a non-extractable WebCrypto key created in their browser and registered as the Gateway user's signer. After delivery Unwrap can place an order for them but cannot sign one: selling or withdrawing needs their device.
+- A growth loop for any fintech on Gateway. Every gift creates a new user who already holds stock.
+- No money is needed to try it. The demo gift runs the whole flow on live True Markets prices and is labelled DEMO everywhere.
+
+WHICH SURFACE USES THE GATEWAY
+
+All of it: user creation (Accounts API), the asset catalog and country restrictions, live prices (Market Data API), balances, quotes, orders and execution, transfers and execution, and transactions. The README maps each endpoint to the file that calls it.
+
+PRODUCTION READINESS
+
+- Nothing is executed twice: every order and transfer id is saved before it is executed, and an unknown outcome is settled by reading it.
+- quote_stale places a fresh order; an unfundable order steps down in size; 503 on user creation repeats the request; 429 waits for the reset.
+- Automatic refunds for unclaimed gifts, run by a scheduled sweep.
+- Live country gate from the Gateway restrictions list; the server is pinned to Frankfurt.
+- Link secrets are never stored, sessions are httpOnly, every error shows a request id.
+- 19 tests run the full lifecycle against a mock Gateway built from the public OpenAPI specs.
+
+REAL ORDERS — **TODO** (fill in after the live run)
+
+- Buy: $X.XX of AAPLX for a gift. Order id …, Solscan …
+- Delivery: transfer to the recipient's wallet. Solscan …
+- (Optional) Sell by the recipient, signed on their device. Solscan …
+
+NEW VS PRE-EXISTING
+
+Everything was built during the challenge. No pre-existing code.
+
+## Links
+
+- Demo: **TODO** https://…
+- Repository: **TODO** https://github.com/…/unwrap
+- Video: **TODO**
+
+## Technologies
+
+True Markets Gateway, Next.js, React, TypeScript, Tailwind CSS, WebCrypto, Upstash Redis, Vercel
+
+## Video script (about 2 minutes 30 seconds)
+
+Record at 1280×720 or larger. Use two browser windows: a normal one as the giver and a private/incognito one as the recipient, so the recipient clearly has nothing set up.
+
+| Time | On screen | Say |
+| --- | --- | --- |
+| 0:00 | Landing page; let the hero gift unwrap itself | "Gifting stock usually means two brokerage accounts and a week of waiting. This is Unwrap. You send a share as a link." |
+| 0:12 | Click **Send a gift**. Pick Apple, $5, type the names and a note, choose wrapping | "I pick a stock, an amount and a note. These are live True Markets prices, and there are more than sixteen hundred stocks to choose from." |
+| 0:30 | Pay screen with QR and address | "Unwrap just created a True Markets Gateway user for this gift alone. I pay by sending USDC to its wallet." |
+| 0:40 | Send the USDC from your wallet (cut the wait); page flips to *Wrapping*, then *It's wrapped* | "The moment the payment lands, the server places a Gateway market order and signs it with a key that exists only for this gift." |
+| 0:55 | Receipt: shares, price, fee; click **View on-chain** | "Here is the real fill: shares, price, fee, and the transaction on Solana." |
+| 1:05 | Copy the link. Switch to the incognito window, paste it | "Now I'm the recipient. No app, no account." |
+| 1:12 | Wrapped gift → click **Unwrap it** → message and value | "I unwrap it…" |
+| 1:20 | Click **Claim my gift**; confetti; click **See it arrive on-chain** | "…and claim it. That one tap created a signing key inside this browser and a Gateway wallet that only this key can sign for. The stock has moved into it." |
+| 1:38 | **Open my wallet**; holding with live value | "This is my wallet. Unwrap can place an order for me, but it cannot sign one." |
+| 1:48 | Tap the holding → **Sell for USDC** → **Sign and sell** | "When I sell, True Markets returns an unsigned transaction, my device signs it, and only then does it execute." |
+| 2:02 | Back in the giver window: status shows *Gift delivered* | "The giver sees it was opened. And if a gift is never claimed, it is sold and refunded automatically." |
+| 2:12 | Landing page → **Try a demo gift** | "Judges can run this whole flow in a minute with no money, on live prices, using the demo gift." |
+| 2:22 | README table of Gateway endpoints | "Every surface runs on the Gateway: users, catalog, prices, orders, transfers. Unwrap: give a share, not a gift card." |
