@@ -45,3 +45,5 @@ next-env.d.ts
 /.data/
 *api-key*.json
 signer-key.json
+
+.vercel
