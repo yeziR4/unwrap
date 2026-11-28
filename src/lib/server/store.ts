@@ -105,41 +105,45 @@ class FileStore implements Store {
 
 class UpstashStore implements Store {
   private readonly redis: Redis;
+  /** Every key is namespaced, so the database can be shared with other apps without collisions. */
+  private k(key: string) {
+    return `unwrap:${key}`;
+  }
   constructor(url: string, token: string) {
     this.redis = new Redis({ url, token });
   }
   async get<T>(key: string) {
-    return ((await this.redis.get<T>(key)) ?? null) as T | null;
+    return ((await this.redis.get<T>(this.k(key))) ?? null) as T | null;
   }
   async set<T>(key: string, value: T, ttlSeconds?: number) {
-    if (ttlSeconds) await this.redis.set(key, value, { ex: ttlSeconds });
-    else await this.redis.set(key, value);
+    if (ttlSeconds) await this.redis.set(this.k(key), value, { ex: ttlSeconds });
+    else await this.redis.set(this.k(key), value);
   }
   async del(key: string) {
-    await this.redis.del(key);
+    await this.redis.del(this.k(key));
   }
   async setIfAbsent(key: string, value: string, ttlSeconds: number) {
-    return (await this.redis.set(key, value, { nx: true, ex: ttlSeconds })) === "OK";
+    return (await this.redis.set(this.k(key), value, { nx: true, ex: ttlSeconds })) === "OK";
   }
   async delIfEquals(key: string, value: string) {
     await this.redis.eval(
       'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end',
-      [key],
+      [this.k(key)],
       [value],
     );
   }
   async setAdd(key: string, member: string) {
-    await this.redis.sadd(key, member);
+    await this.redis.sadd(this.k(key), member);
   }
   async setRemove(key: string, member: string) {
-    await this.redis.srem(key, member);
+    await this.redis.srem(this.k(key), member);
   }
   async setMembers(key: string) {
-    return (await this.redis.smembers(key)) as string[];
+    return (await this.redis.smembers(this.k(key))) as string[];
   }
   async increment(key: string, ttlSeconds: number) {
-    const count = await this.redis.incr(key);
-    if (count === 1) await this.redis.expire(key, ttlSeconds);
+    const count = await this.redis.incr(this.k(key));
+    if (count === 1) await this.redis.expire(this.k(key), ttlSeconds);
     return count;
   }
 }
