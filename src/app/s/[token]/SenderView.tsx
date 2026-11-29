@@ -202,9 +202,10 @@ export function SenderView({ token }: { token: string }) {
             </h2>
             <dl className="mt-3 divide-y divide-line rounded-3xl border border-line bg-card text-sm">
               <Row label="You paid" value={`${usd(gift.fundedUsd)} USDC`} />
-              <Row label="Bought" value={`${shares(gift.order.executedQty)} ${gift.asset.symbol}`} />
-              <Row label="Price per share" value={usd(gift.order.vwap)} />
-              <Row label="Fee" value={demo ? "None (demo)" : `${usd(gift.order.fee, 4)} USDC`} />
+              {/* After a top-up the gift holds more than the latest order bought: show the total, and say which buy the price is from. */}
+              <Row label="Bought" value={`${shares(gift.shares ?? gift.order.executedQty)} ${gift.asset.symbol}`} />
+              <Row label={toppedUp(gift) ? "Price per share, latest buy" : "Price per share"} value={usd(gift.order.vwap)} />
+              <Row label={toppedUp(gift) ? "Fee, latest buy" : "Fee"} value={demo ? "None (demo)" : `${usd(gift.order.fee, 4)} USDC`} />
               <Row label="Worth now" value={usd(gift.valueUsd)} />
               {gift.order.explorerUrl && <Row label="Transaction" value={<ExplorerLink href={gift.order.explorerUrl} label="View on-chain" inline />} />}
             </dl>
@@ -341,6 +342,12 @@ function subhead(gift: SenderGift): string {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return <section className="animate-rise rounded-3xl border border-line bg-card p-5 shadow-card sm:p-6">{children}</section>;
+}
+
+/** True when the gift holds more than its latest order bought, which means it was topped up. */
+function toppedUp(gift: SenderGift) {
+  const latest = Number(gift.order?.executedQty ?? 0);
+  return latest > 0 && Number(gift.shares ?? 0) > latest * 1.001;
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
