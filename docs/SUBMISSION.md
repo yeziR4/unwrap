@@ -45,7 +45,7 @@ PRODUCTION READINESS
 - Live country gate from the Gateway restrictions list; the server is pinned to Frankfurt.
 - Link secrets are never stored, sessions are httpOnly, every error shows a request id.
 - True Markets will not move less than $5, so gifts start at $10 and a gift that falls under $5 can be topped up by the giver.
-- 21 tests run the full lifecycle against a mock Gateway built from the public OpenAPI specs.
+- 22 tests run the full lifecycle against a mock Gateway built from the public OpenAPI specs.
 
 REAL ORDERS
 
@@ -53,6 +53,10 @@ REAL ORDERS
 - Top-up (29 Nov 2026): the gift was worth $4.95, under True Markets' $5 transfer minimum, so the giver sent 5 more USDC and Unwrap bought another 0.00995096 MSFTX. Gateway order 0665bdfd-20a3-4d01-beed-8dfd769b1857. https://solscan.io/tx/5YmaPfNuc7zYe7hNHpV7p6MQ8z8KRhMzgHraKs7Z1qkgZPYVgfmEwUrTcx1RKkmpXMz96vHj3m4RXmH97m2qkFaz
 - Delivery (29 Nov 2026): the recipient claimed in a second browser. A device key was created there, a new Gateway user was registered with it as signer, and a Gateway transfer sent the gift's 0.01992201 MSFTX to its wallet in 1.5 seconds (0.01969585 arrived after the transfer fee). Transfer 743a4d1d-491d-46d9-9b96-8e2fd7e4acae. https://solscan.io/tx/5fWno1i7jLvHgx99SNqgqXHsGF7krvJqbyQ1gXUPhfnqzfZ2RKCHtAG55Pj9qKBRxrRRJXfnT153dLLq2tpnjkgm
 - Sell (29 Nov 2026): the recipient sold all 0.01969585 MSFTX for 9.78 USDC from their wallet. True Markets returned an unsigned order, the browser signed it with its device key, and only then did it execute. https://solscan.io/tx/469BGNU5b47tjAP2e6DUoKEhb1yprHD5CQ1j6B4hqVmia8rg8QMBJLtvod7BihjZHi9PNB4Hka5qQiM9LoKHJjhd
+
+A NOTE FOR JUDGES TRYING A REAL GIFT
+
+A new True Markets organization may create 5 users, and in Unwrap every gift and every recipient is one. The real orders above used all 5, so the live site currently offers the demo gift (same flow, live prices) and says why. Raising the cap on our organization is all it needs to accept real gifts again.
 
 NEW VS PRE-EXISTING
 

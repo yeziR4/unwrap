@@ -123,7 +123,7 @@ curl -X POST http://127.0.0.1:4011/deposit -d '{"address":"<the gift address>","
 ## Tests
 
 ```bash
-npm test          # 21 tests against the mock Gateway
+npm test          # 22 tests against the mock Gateway
 npm run typecheck
 npm run lint
 ```
@@ -142,6 +142,7 @@ The app is a standard Next.js project.
 ## Known limits, and what comes next
 
 - **The recipient's key lives in one browser.** Clearing that browser's data removes it, and with a two-approval wallet nobody else can sign. The wallet says so plainly and offers "send to another wallet". The fix is passkeys: Gateway's user creation already accepts a WebAuthn attestation, which would move the key into the device's synced credential store.
+- **A wallet per gift needs room to open wallets.** True Markets caps the users an organization may create (a new one gets 5; support raises it), and every gift and every recipient is a user. The real orders in the submission notes used all 5, so until the cap is raised the public site offers the demo gift and says why. Recycling the wallets of finished gifts would stretch a cap, but the design assumes a production allowance.
 - **Givers pay in USDC on Solana.** Gateway's ramp endpoints would let a giver pay by card.
 - **One chain.** Gifts settle on Solana (xStocks and Ondo listings). The catalog also lists stocks on Base and Robinhood Chain.
 - **The mock is not the Gateway.** It is written from the public specs; the live integration is proven by real orders (see the submission notes).
