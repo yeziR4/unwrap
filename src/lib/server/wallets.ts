@@ -147,8 +147,12 @@ export async function walletFromRequest(request: Request): Promise<Wallet> {
 function activityFromTransaction(tx: Transaction): WalletActivity {
   const type = String(tx.type || "");
   const symbol = String(tx.asset_symbol || tx.base_asset || "");
-  const side = String(tx.side || "");
-  const direction = String(tx.direction || "");
+  // A feed row nests the order or transfer; `asset_flow` says which way the named asset moved.
+  const order = (tx.order ?? {}) as Record<string, unknown>;
+  const transfer = (tx.transfer ?? {}) as Record<string, unknown>;
+  const flow = String(tx.asset_flow || "");
+  const side = String(order.side || tx.side || (flow === "out" ? "sell" : flow === "in" ? "buy" : ""));
+  const direction = String(transfer.direction || tx.direction || flow);
   const link = typeof tx.explorer_url === "string" && tx.explorer_url ? tx.explorer_url : null;
   let kind: WalletActivity["kind"] = "other";
   let title = `${type} ${symbol}`.trim();

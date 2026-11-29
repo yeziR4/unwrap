@@ -52,7 +52,7 @@ REAL ORDERS
 - Buy (29 Nov 2026): a giver paid 5.00 USDC and Unwrap bought 0.00997105 MSFTX (Microsoft) at $501.45, fee $0.025, six seconds after the payment landed. Gateway order 6a9d7e9a-0c2c-4184-9461-8f379041e7d1. https://solscan.io/tx/5zpyDrjuSL3QYJiD67UrQBapY4hdjQ4cLMvAnJYyh7aY8VAHPyQ4dpVPKVdkPSkJ1UHNSr4JZG3Z7vhMWyqgxgTa
 - Top-up (29 Nov 2026): the gift was worth $4.95, under True Markets' $5 transfer minimum, so the giver sent 5 more USDC and Unwrap bought another 0.00995096 MSFTX. Gateway order 0665bdfd-20a3-4d01-beed-8dfd769b1857. https://solscan.io/tx/5YmaPfNuc7zYe7hNHpV7p6MQ8z8KRhMzgHraKs7Z1qkgZPYVgfmEwUrTcx1RKkmpXMz96vHj3m4RXmH97m2qkFaz
 - Delivery (29 Nov 2026): the recipient claimed in a second browser. A device key was created there, a new Gateway user was registered with it as signer, and a Gateway transfer moved 0.01992201 MSFTX into its wallet in 1.5 seconds. Transfer 743a4d1d-491d-46d9-9b96-8e2fd7e4acae. https://solscan.io/tx/5fWno1i7jLvHgx99SNqgqXHsGF7krvJqbyQ1gXUPhfnqzfZ2RKCHtAG55Pj9qKBRxrRRJXfnT153dLLq2tpnjkgm
-- (Optional) Sell by the recipient, signed on their device. **TODO** Solscan …
+- Sell (29 Nov 2026): the recipient sold all 0.01969585 MSFTX for 9.78 USDC from their wallet. True Markets returned an unsigned order, the browser signed it with its device key, and only then did it execute. https://solscan.io/tx/469BGNU5b47tjAP2e6DUoKEhb1yprHD5CQ1j6B4hqVmia8rg8QMBJLtvod7BihjZHi9PNB4Hka5qQiM9LoKHJjhd
 
 NEW VS PRE-EXISTING
 

@@ -346,6 +346,10 @@ describe("the recipient's wallet", () => {
     expect(result.status).toBe("complete");
     expect(mock.balance(current.gatewayUserId!, APPLE.id)).toBe("0");
     expect(Number(mock.balance(current.gatewayUserId!, MOCK_USDC.id))).toBeGreaterThan(9.8);
+    // The activity feed calls it a sale (the first real sell was mislabelled "Bought").
+    const afterSale = await walletView((await getWallet(current.id))!);
+    expect(afterSale.activity.find((entry) => entry.kind === "sell")?.title).toBe("Sold AAPLX");
+    expect(afterSale.activity.some((entry) => entry.kind === "buy")).toBe(false);
 
     // Then the cash can leave to any Solana address, again signed on the device.
     const out = await prepareWithdraw(current, MOCK_USDC.id, "Extern1111111111111111111111111111111111111");

@@ -385,8 +385,15 @@ export class MockGateway {
     }
 
     if (method === "GET" && path === "/v1/gateway/transactions") {
-      const orders = [...this.orders.values()].filter((o) => o.userId === user.user_id && o.status !== "initialized").map((o) => ({ ...this.orderJson(o), id: o.order_id, type: "order", status: "completed" }));
-      const transfers = [...this.transfers.values()].filter((t) => t.userId === user.user_id && t.status === "completed").map((t) => ({ ...this.transferJson(t), type: "transfer" }));
+      const orders = [...this.orders.values()].filter((o) => o.userId === user.user_id && o.status !== "initialized").map((o) => {
+        // Same shape as the live feed: the order is nested, and asset_flow says which way the stock moved.
+        const order = this.orderJson(o) as Record<string, unknown>;
+        return { id: o.order_id, type: "order", asset_flow: o.side === "sell" ? "out" : "in", status: "completed", created_at: String(order.created_at), qty: order.executed_qty, asset_symbol: this.asset(o.asset_id)?.symbol ?? null, explorer_url: order.explorer_url ?? null, order };
+      });
+      const transfers = [...this.transfers.values()].filter((t) => t.userId === user.user_id && t.status === "completed").map((t) => {
+        const transfer = this.transferJson(t) as Record<string, unknown>;
+        return { id: t.id, type: "transfer", asset_flow: t.direction, status: "completed", created_at: String(transfer.created_at), qty: transfer.qty, asset_symbol: transfer.asset_symbol ?? null, explorer_url: transfer.explorer_url ?? null, transfer };
+      });
       const data = [...orders, ...transfers].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
       return this.send(res, 200, { data, pagination: { next_cursor: null, limit: 25 } });
     }
