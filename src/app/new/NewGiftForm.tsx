@@ -4,12 +4,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GiftCard, THEMES } from "@/components/GiftCard";
 import { Button, DemoBadge, ErrorNotice, Notice, StockIcon } from "@/components/ui";
-import { api, describeError } from "@/lib/client/api";
+import { api, ApiFailure, describeError } from "@/lib/client/api";
 import { percent, shares, usd } from "@/lib/client/format";
 import { rememberSentGift } from "@/lib/client/mygifts";
 import type { CardTheme, PricedAsset } from "@/lib/shared/types";
 
-type Config = { liveEnabled: boolean; minUsd: number; maxUsd: number; claimWindowDays: number; restrictedCountry: string | null };
+type Config = { liveEnabled: boolean; atCapacity?: boolean; minUsd: number; maxUsd: number; claimWindowDays: number; restrictedCountry: string | null };
 
 const AMOUNTS = [10, 25, 50, 100, 250];
 
@@ -50,7 +50,7 @@ export function NewGiftForm() {
       .then((data) => {
         setConfig(data);
         // Live gifts need the Gateway key on the server and a country where stocks are offered.
-        if (!data.liveEnabled || data.restrictedCountry) setDemo(true);
+        if (!data.liveEnabled || data.restrictedCountry || data.atCapacity) setDemo(true);
       })
       .catch(() => setConfig({ liveEnabled: false, minUsd: 10, maxUsd: 500, claimWindowDays: 30, restrictedCountry: null }));
     api<{ assets: PricedAsset[] }>("/api/assets")
@@ -92,7 +92,7 @@ export function NewGiftForm() {
   const effectiveAmount = customAmount ? Number(customAmount) : amount;
   const amountValid = Number.isFinite(effectiveAmount) && effectiveAmount >= min && effectiveAmount <= max;
   const estimatedShares = asset?.price && amountValid ? effectiveAmount / asset.price : null;
-  const liveBlocked = config ? !config.liveEnabled || Boolean(config.restrictedCountry) : false;
+  const liveBlocked = config ? !config.liveEnabled || Boolean(config.restrictedCountry) || Boolean(config.atCapacity) : false;
 
   const problems = useMemo(() => {
     const list: string[] = [];
@@ -126,6 +126,11 @@ export function NewGiftForm() {
       rememberSentGift({ token: manageToken, to: recipientName.trim(), stock: asset.name, createdAt: new Date().toISOString(), demo });
       router.push(`/s/${manageToken}`);
     } catch (cause) {
+      // Out of True Markets wallets: fall back to the demo so the visitor can still try the flow.
+      if (cause instanceof ApiFailure && cause.code === "capacity") {
+        setConfig((current) => (current ? { ...current, atCapacity: true } : current));
+        setDemo(true);
+      }
       setError(describeError(cause));
       setSubmitting(false);
     }
@@ -148,6 +153,12 @@ export function NewGiftForm() {
           <Notice tone="warn">
             Tokenized stocks are not offered in {config.restrictedCountry}, so live gifts are unavailable from here. You can still send a demo
             gift: it runs the whole flow on live prices with no money.
+          </Notice>
+        )}
+        {config?.liveEnabled && config.atCapacity && !config.restrictedCountry && (
+          <Notice tone="info">
+            Real gifts are at capacity for now: True Markets limits how many wallets a new organization can open, and this preview has opened
+            them all. This is a demo gift on live prices, and it runs the same flow.
           </Notice>
         )}
         {config && !config.liveEnabled && !config.restrictedCountry && (

@@ -84,6 +84,8 @@ export class MockGateway {
   private readonly failures: { match: string; status: number; body: object; after?: () => void }[] = [];
   /** Pretend new users need a second request before their wallets exist. */
   walletsLagOnce = false;
+  /** As on the live Gateway: an organization may create only so many users (a new one gets 5). Null means no cap. */
+  userLimit: number | null = null;
   feeBps = 20n;
   private server?: Server;
   url = "";
@@ -249,6 +251,8 @@ export class MockGateway {
       let user = this.userByRef(ref);
       const existed = Boolean(user);
       if (!user) {
+        // A new reference is refused at the cap, with no code; re-sending an existing one still works.
+        if (this.userLimit !== null && this.users.size >= this.userLimit) return this.error(res, 422, "failed_precondition", "organization user limit reached");
         const id = randomUUID();
         user = { user_id: id, external_ref_id: ref, signer_public_key: signer.toLowerCase(), created_at: new Date().toISOString(), solana: fakeSolanaAddress(`sol:${id}`), evm: `0x${createHash("sha256").update(`evm:${id}`).digest("hex").slice(0, 40)}`, balances: new Map() };
         this.users.set(id, user);

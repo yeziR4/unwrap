@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Holding, PreparedAction, WalletActivity, WalletView } from "@/lib/shared/types";
 import { fromUnits, isPositive, toUnits } from "@/lib/shared/decimal";
+import { creatingUser } from "./capacity";
 import { describeAsset, getGiftAsset, getPrice, getUsdc } from "./catalog";
 import { hashToken, randomId, randomToken, verifySignature } from "./crypto";
 import { env } from "./env";
@@ -88,7 +89,7 @@ export async function getOrCreateWallet(publicKey: string): Promise<Wallet> {
 /** Create the recipient's Gateway user, signed for by their own device key. Safe to repeat. */
 export async function ensureGatewayUser(wallet: Wallet): Promise<Wallet> {
   if (wallet.gatewayUserId && wallet.solanaAddress) return wallet;
-  const user = await gateway.createUser(`w_${wallet.id}`, wallet.publicKey);
+  const user = await creatingUser(() => gateway.createUser(`w_${wallet.id}`, wallet.publicKey));
   wallet.gatewayUserId = user.user_id;
   wallet.solanaAddress = user.wallets.find((w) => w.chain_family === "solana")?.address;
   wallet.evmAddress = user.wallets.find((w) => w.chain_family === "evm")?.address;

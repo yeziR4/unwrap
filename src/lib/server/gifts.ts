@@ -1,5 +1,6 @@
 import type { CardTheme, GiftAsset, GiftEvent, GiftStatus, PublicGift, SenderGift } from "@/lib/shared/types";
 import { fromUnits, gte, isPositive, subtract, toUnits, truncate } from "@/lib/shared/decimal";
+import { creatingUser } from "./capacity";
 import { getGiftAsset, getPrice, getUsdc, GIFT_CHAIN } from "./catalog";
 import { deriveSignerKey, hashToken, hmac, randomId, randomToken, stamp } from "./crypto";
 import { env } from "./env";
@@ -161,7 +162,7 @@ export async function createGift(input: CreateGiftInput): Promise<{ gift: Gift; 
 
   if (gift.mode === "live") {
     // The gift gets its own wallet: a Gateway user whose signer key only this gift uses.
-    const user = await gateway.createUser(`gift_${id}`, signerFor(gift).publicKey);
+    const user = await creatingUser(() => gateway.createUser(`gift_${id}`, signerFor(gift).publicKey));
     const solana = user.wallets.find((wallet) => wallet.chain_family === GIFT_CHAIN);
     if (!solana) throw new AppError("wallet_pending", "The gift wallet is still being created. Try again.", 503);
     gift.gatewayUserId = user.user_id;

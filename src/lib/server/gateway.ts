@@ -296,6 +296,17 @@ export const gateway = {
     throw last;
   },
 
+  /** The users this organization trades for, newest first (first page only). */
+  async listUsers(limit = 100): Promise<Array<{ user_id: string; external_ref_id?: string; created_at?: string }>> {
+    const organizationId = await this.organizationId();
+    const page = await request<{ data?: Array<{ user_id: string; external_ref_id?: string; created_at?: string }> }>(
+      "GET",
+      `/v1/account/organizations/${organizationId}/users?limit=${limit}`,
+      { retry: true },
+    );
+    return page.data ?? [];
+  },
+
   async getUser(userId: string): Promise<GatewayUser> {
     const organizationId = await this.organizationId();
     return request<GatewayUser>("GET", `/v1/account/organizations/${organizationId}/users/${userId}`, { retry: true });

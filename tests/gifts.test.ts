@@ -309,6 +309,27 @@ describe("refunds", () => {
     }
   });
 
+  it("says so plainly when the organization has opened all the wallets True Markets allows it", async () => {
+    const { atCapacity } = await import("../src/lib/server/capacity");
+    const { claimToken } = await readyGift();
+    mock.userLimit = mock.users.size; // the cap is reached
+    try {
+      await expect(createGift(input())).rejects.toMatchObject({ code: "capacity" });
+      expect(await atCapacity()).toBe(true);
+      // A new recipient cannot be given a wallet either, and the wrapped gift stays wrapped.
+      const { wallet } = await deviceWallet();
+      await expect(claimGift(claimToken, wallet)).rejects.toMatchObject({ code: "capacity" });
+      // Demo gifts never create a user, so they still work.
+      expect((await createGift(input({ mode: "demo" }))).gift.mode).toBe("demo");
+
+      mock.userLimit = null; // support raised the cap
+      expect((await claimGift(claimToken, (await getWallet(wallet.id))!)).status).toBe("claimed");
+      expect(await atCapacity()).toBe(false);
+    } finally {
+      mock.userLimit = null;
+    }
+  });
+
   it("does not buy with a first payment too small to ever be handed over", async () => {
     const { gift } = await createGift(input());
     mock.deposit(gift.depositAddress!, "3", PAYER);
