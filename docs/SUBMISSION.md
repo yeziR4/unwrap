@@ -20,7 +20,7 @@ Gifting stock today means a brokerage account on both sides, paperwork, and days
 
 HOW IT WORKS
 
-1. The giver picks a stock and an amount (from $2), adds a note and chooses the wrapping.
+1. The giver picks a stock and an amount (from $10), adds a note and chooses the wrapping.
 2. Unwrap creates a True Markets Gateway user for that gift alone. The giver pays by sending USDC to its wallet.
 3. The moment the payment lands, Unwrap buys the stock with a Gateway market order and hands the giver a link.
 4. The recipient opens the link and unwraps the gift. One tap creates a wallet on their own device and a Gateway transfer moves the stock into it.
@@ -44,13 +44,14 @@ PRODUCTION READINESS
 - Automatic refunds for unclaimed gifts, run by a scheduled sweep.
 - Live country gate from the Gateway restrictions list; the server is pinned to Frankfurt.
 - Link secrets are never stored, sessions are httpOnly, every error shows a request id.
-- 19 tests run the full lifecycle against a mock Gateway built from the public OpenAPI specs.
+- True Markets will not move less than $5, so gifts start at $10 and a gift that falls under $5 can be topped up by the giver.
+- 21 tests run the full lifecycle against a mock Gateway built from the public OpenAPI specs.
 
-REAL ORDERS — **TODO** (fill in after the live run)
+REAL ORDERS
 
-- Buy: $X.XX of AAPLX for a gift. Order id …, Solscan …
-- Delivery: transfer to the recipient's wallet. Solscan …
-- (Optional) Sell by the recipient, signed on their device. Solscan …
+- Buy (29 Nov 2026): a giver paid 5.00 USDC and Unwrap bought 0.00997105 MSFTX (Microsoft) at $501.45, fee $0.025, six seconds after the payment landed. Gateway order 6a9d7e9a-0c2c-4184-9461-8f379041e7d1. https://solscan.io/tx/5zpyDrjuSL3QYJiD67UrQBapY4hdjQ4cLMvAnJYyh7aY8VAHPyQ4dpVPKVdkPSkJ1UHNSr4JZG3Z7vhMWyqgxgTa
+- Delivery: **TODO** transfer to the recipient's wallet. Solscan …
+- (Optional) Sell by the recipient, signed on their device. **TODO** Solscan …
 
 NEW VS PRE-EXISTING
 
@@ -68,7 +69,7 @@ True Markets Gateway, Next.js, React, TypeScript, Tailwind CSS, WebCrypto, Upsta
 
 ## Video script (about 2 minutes 30 seconds)
 
-Record at 1280×720 or larger. Use two browser windows: a normal one as the giver and a private/incognito one as the recipient, so the recipient clearly has nothing set up.
+Record at 1280×720 or larger. Use two browsers: your usual one as the giver and a different one (for example Edge) as the recipient, so the recipient clearly has nothing set up. Do not use a private/incognito window for a real gift: the recipient's key is deleted when that window closes, and the stock could no longer be moved.
 
 | Time | On screen | Say |
 | --- | --- | --- |
@@ -77,7 +78,7 @@ Record at 1280×720 or larger. Use two browser windows: a normal one as the give
 | 0:30 | Pay screen with QR and address | "Unwrap just created a True Markets Gateway user for this gift alone. I pay by sending USDC to its wallet." |
 | 0:40 | Send the USDC from your wallet (cut the wait); page flips to *Wrapping*, then *It's wrapped* | "The moment the payment lands, the server places a Gateway market order and signs it with a key that exists only for this gift." |
 | 0:55 | Receipt: shares, price, fee; click **View on-chain** | "Here is the real fill: shares, price, fee, and the transaction on Solana." |
-| 1:05 | Copy the link. Switch to the incognito window, paste it | "Now I'm the recipient. No app, no account." |
+| 1:05 | Copy the link. Switch to the second browser, paste it | "Now I'm the recipient. No app, no account." |
 | 1:12 | Wrapped gift → click **Unwrap it** → message and value | "I unwrap it…" |
 | 1:20 | Click **Claim my gift**; confetti; click **See it arrive on-chain** | "…and claim it. That one tap created a signing key inside this browser and a Gateway wallet that only this key can sign for. The stock has moved into it." |
 | 1:38 | **Open my wallet**; holding with live value | "This is my wallet. Unwrap can place an order for me, but it cannot sign one." |

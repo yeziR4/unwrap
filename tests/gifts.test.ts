@@ -279,6 +279,47 @@ describe("refunds", () => {
     await claimGift(claimToken, wallet);
     await expect(requestRefund(manageToken, PAYER)).rejects.toMatchObject({ code: "already_claimed" });
   });
+
+  it("holds a gift worth under the $5 transfer minimum until the giver tops it up", async () => {
+    const { gift, claimToken } = await readyGift();
+    const { wallet } = await deviceWallet();
+    const priced = APPLE as { price: number };
+    const original = priced.price;
+    const sharesBefore = Number(gift.shares);
+    priced.price = original / 4; // the $10 of stock is now worth about $2.50
+    resetCatalog();
+    try {
+      await expect(claimGift(claimToken, wallet)).rejects.toMatchObject({ code: "below_minimum" });
+      const waiting = await advanceGift(gift.id);
+      expect(waiting.status).toBe("ready");
+      expect(waiting.notice).toContain(gift.depositAddress!);
+
+      mock.deposit(gift.depositAddress!, "10", PAYER);
+      let current = await advanceGift(gift.id);
+      for (let i = 0; i < 5 && current.status !== "ready"; i++) current = await advanceGift(gift.id);
+      expect(current.status).toBe("ready");
+      expect(current.notice).toBeUndefined();
+      expect(Number(current.shares)).toBeGreaterThan(sharesBefore);
+
+      const claimed = await claimGift(claimToken, (await getWallet(wallet.id))!);
+      expect(claimed.status).toBe("claimed");
+    } finally {
+      priced.price = original;
+      resetCatalog();
+    }
+  });
+
+  it("does not buy with a first payment too small to ever be handed over", async () => {
+    const { gift } = await createGift(input());
+    mock.deposit(gift.depositAddress!, "3", PAYER);
+    const waiting = await advanceGift(gift.id);
+    expect(waiting.status).toBe("awaiting_funds");
+    expect(waiting.notice).toContain("3");
+    mock.deposit(gift.depositAddress!, "7", PAYER);
+    let current = await advanceGift(gift.id);
+    for (let i = 0; i < 5 && current.status !== "ready"; i++) current = await advanceGift(gift.id);
+    expect(current.status).toBe("ready");
+  });
 });
 
 describe("the recipient's wallet", () => {

@@ -68,7 +68,7 @@ export const env = {
     return Number(process.env.FUNDING_WINDOW_HOURS || 24);
   },
   get minGiftUsd(): number {
-    return Number(process.env.MIN_GIFT_USD || 2);
+    return Number(process.env.MIN_GIFT_USD || 10);
   },
   get maxGiftUsd(): number {
     return Number(process.env.MAX_GIFT_USD || 500);

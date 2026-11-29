@@ -348,7 +348,9 @@ export class MockGateway {
       const asset = this.asset(body.asset_id);
       if (!asset) return this.error(res, 400, "invalid_argument", "unknown asset");
       const qty = toUnits(String(body.qty), asset.decimals);
-      if (qty <= 0n || qty > (user.balances.get(asset.id) ?? 0n)) return this.error(res, 403, "permission_denied", "transfer exceeds the wallet balance");
+      // As observed on the live Gateway: any transfer worth under $5 is refused, and that is checked before the balance.
+      if (Number(fromUnits(qty, asset.decimals)) * asset.price < 5) return this.error(res, 400, "invalid_argument", "transfer amount is below minimum transfer size", "amount_below_minimum");
+      if (qty <= 0n || qty > (user.balances.get(asset.id) ?? 0n)) return this.error(res, 422, "failed_precondition", "insufficient balance for bridge debit", "insufficient_balance");
       const id = randomUUID();
       const at = new Date().toISOString();
       const payload = `${JSON.stringify({ organizationId: this.organizationId, type: "ACTIVITY_TYPE_SIGN_TRANSACTION_V2", parameters: { transfer: id, to: body.to } })}\n`;

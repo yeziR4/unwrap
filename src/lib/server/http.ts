@@ -35,6 +35,9 @@ export function route<Args extends unknown[]>(handler: (request: Request, ...arg
           return fail(451, "country_restricted", "True Markets does not offer tokenized stocks from this region.", id);
         }
         if (error.code === "not_configured") return fail(503, "not_configured", "Live gifts are not switched on here yet.", id);
+        if (error.code === "amount_below_minimum") {
+          return fail(422, "below_minimum", "True Markets cannot move less than $5 at a time. Nothing was sent.", id);
+        }
         if (error.status === 422 && error.type === "failed_precondition" && !error.code) {
           return fail(422, "limit", "This app has reached a True Markets limit. Please try again later.", id);
         }

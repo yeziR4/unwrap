@@ -4,7 +4,7 @@ import { HeroCard, LivePrices, SentGifts } from "@/components/HomeIslands";
 const steps = [
   {
     title: "Pick a stock and an amount",
-    body: "Apple, NVIDIA, the S&P 500 and 1,600 more, from $2. Add a note and choose the wrapping.",
+    body: "Apple, NVIDIA, the S&P 500 and 1,600 more, from $10. Add a note and choose the wrapping.",
   },
   {
     title: "Pay, and we buy it",

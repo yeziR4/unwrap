@@ -11,7 +11,7 @@ import type { CardTheme, PricedAsset } from "@/lib/shared/types";
 
 type Config = { liveEnabled: boolean; minUsd: number; maxUsd: number; claimWindowDays: number; restrictedCountry: string | null };
 
-const AMOUNTS = [5, 10, 25, 50, 100];
+const AMOUNTS = [10, 25, 50, 100, 250];
 
 export function NewGiftForm() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export function NewGiftForm() {
         // Live gifts need the Gateway key on the server and a country where stocks are offered.
         if (!data.liveEnabled || data.restrictedCountry) setDemo(true);
       })
-      .catch(() => setConfig({ liveEnabled: false, minUsd: 2, maxUsd: 500, claimWindowDays: 30, restrictedCountry: null }));
+      .catch(() => setConfig({ liveEnabled: false, minUsd: 10, maxUsd: 500, claimWindowDays: 30, restrictedCountry: null }));
     api<{ assets: PricedAsset[] }>("/api/assets")
       .then((data) => {
         setFeatured(data.assets);
@@ -87,7 +87,7 @@ export function NewGiftForm() {
     };
   }, [query]);
 
-  const min = config?.minUsd ?? 2;
+  const min = config?.minUsd ?? 10;
   const max = config?.maxUsd ?? 500;
   const effectiveAmount = customAmount ? Number(customAmount) : amount;
   const amountValid = Number.isFinite(effectiveAmount) && effectiveAmount >= min && effectiveAmount <= max;

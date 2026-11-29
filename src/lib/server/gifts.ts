@@ -90,6 +90,11 @@ export type CreateGiftInput = {
 const OPEN_SET = "gifts:open";
 const TERMINAL: GiftStatus[] = ["claimed", "refunded", "cancelled"];
 const MIN_ORDER_USDC = "1";
+/** True Markets refuses any transfer worth less than this, whatever the asset. Found on the live Gateway; not in the docs. */
+const MIN_TRANSFER_USD = 5;
+/** So nothing is bought that could not be handed over: the first payment must clear the transfer minimum with room for the fee. */
+const MIN_FUND_USDC = "6";
+const TOO_SMALL = "This gift is too small to hand over yet:";
 const DEMO_BUY_MS = 2500;
 const STALE_UNSIGNED_MS = 150_000;
 
@@ -197,6 +202,7 @@ function balanceOf(balances: Balance[], assetId: string): string {
 function describe(error: unknown): string {
   if (isGatewayError(error)) {
     if (error.code === "country_restricted") return "True Markets does not offer this stock from the server's region.";
+    if (error.code === "amount_below_minimum") return `True Markets cannot move less than $${MIN_TRANSFER_USD} at a time. Send more USDC to this gift's address to bring it above that.`;
     return `${error.message}${error.requestId ? ` (request ${error.requestId})` : ""}`;
   }
   return error instanceof Error ? error.message : String(error);
@@ -207,7 +213,7 @@ async function stepAwaitingFunds(gift: Gift) {
   const usdc = await getUsdc();
   const balances = await gateway.balances(gift.gatewayUserId!);
   const available = balanceOf(balances, usdc.id);
-  if (gte(available, MIN_ORDER_USDC, 6)) {
+  if (gte(available, MIN_FUND_USDC, 6)) {
     gift.funded = { amountUsdc: available, at: now() };
     gift.status = "funded";
     log(gift, "funded", `${available} USDC arrived`);
@@ -221,7 +227,11 @@ async function stepAwaitingFunds(gift: Gift) {
     }
     return;
   }
-  if (Date.now() > Date.parse(gift.fundingDeadline) && !isPositive(available)) {
+  if (isPositive(available)) {
+    gift.notice = `${available} USDC has arrived. True Markets cannot move less than $${MIN_TRANSFER_USD}, so the gift needs at least $${MIN_FUND_USDC}: send the rest to the same address.`;
+    return;
+  }
+  if (Date.now() > Date.parse(gift.fundingDeadline)) {
     gift.status = "cancelled";
     log(gift, "cancelled", "No payment arrived in time");
   }
@@ -307,6 +317,33 @@ async function stepBuy(gift: Gift) {
     gift.notice = `The buy has not gone through yet: ${describe(error)}`;
     gift.nextAttemptAt = Date.now() + Math.min(30_000 * 2 ** (gift.buyAttempts - 1), 15 * 60_000);
     log(gift, "buy_failed", describe(error));
+  }
+}
+
+/**
+ * A wrapped gift can be topped up: USDC that arrives later buys more of the same stock.
+ * It is also how a gift that has fallen under the transfer minimum becomes deliverable again.
+ */
+async function stepReady(gift: Gift) {
+  if (gift.mode !== "live") return;
+  const usdc = await getUsdc();
+  const balances = await gateway.balances(gift.gatewayUserId!);
+  const extra = balanceOf(balances, usdc.id);
+  if (gte(extra, MIN_ORDER_USDC, 6)) {
+    const total = fromUnits(toUnits(gift.funded?.amountUsdc || "0", 6) + toUnits(extra, 6), 6);
+    gift.funded = { amountUsdc: total, at: gift.funded?.at || now() };
+    gift.status = "funded";
+    gift.nextAttemptAt = undefined;
+    log(gift, "topped_up", `${extra} more USDC arrived`);
+    return stepBuy(gift);
+  }
+  const held = balanceOf(balances, gift.asset.id);
+  const { price } = await getPrice(gift.asset.symbol);
+  const worth = price ? Number(held) * price : null;
+  if (worth !== null && worth < MIN_TRANSFER_USD * 1.02) {
+    gift.notice = `${TOO_SMALL} it is worth about $${worth.toFixed(2)}, and True Markets cannot move less than $${MIN_TRANSFER_USD}. Send $5 or more of USDC on Solana to ${gift.depositAddress} and it is added to the gift.`;
+  } else if (gift.notice?.startsWith(TOO_SMALL)) {
+    gift.notice = undefined;
   }
 }
 
@@ -518,8 +555,9 @@ async function step(gift: Gift): Promise<void> {
           return stepRefunding(gift);
         }
         gift.notice = "This gift expired unclaimed. Add a refund address to get your money back.";
+        return;
       }
-      return;
+      return stepReady(gift);
     case "claiming":
       return stepClaiming(gift);
     case "refunding":
@@ -656,7 +694,12 @@ export async function claimGift(claimToken: string, wallet: Wallet): Promise<Gif
     const held = balanceOf(await gateway.balances(userId), gift.asset.id);
     if (!isPositive(held)) throw new AppError("empty", "This gift's wallet is empty. Ask the giver to check it.", 409);
 
-    const transfer = await gateway.createTransfer(userId, { asset_id: gift.asset.id, qty: held, to: wallet.solanaAddress! });
+    const transfer = await gateway.createTransfer(userId, { asset_id: gift.asset.id, qty: held, to: wallet.solanaAddress! }).catch((error) => {
+      if (isGatewayError(error) && error.code === "amount_below_minimum") {
+        throw new AppError("below_minimum", `This gift is worth a little under $${MIN_TRANSFER_USD}, the smallest amount True Markets can move. Ask the giver to top it up, then claim it again. Nothing is lost.`, 409);
+      }
+      throw error;
+    });
     // Record the transfer before executing it. From here the claim is settled by reading it.
     gift.status = "claiming";
     gift.shares = held;

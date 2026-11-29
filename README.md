@@ -83,6 +83,7 @@ There is no test mode on Gateway, so the failure handling is the product.
 - **Nothing is executed twice.** An order or transfer id is written to storage *before* it is executed. If the response is lost, the next step reads the order or transfer and continues from what actually happened. `execute` is never retried.
 - **`quote_stale`** places a fresh order. **An empty `order_id`** (wallet cannot fund the buy) steps the size down and tries again, since nothing was created.
 - **503 on user creation** repeats the same request, as the docs prescribe. **429** waits for `X-RateLimit-Reset`.
+- **The $5 transfer minimum.** The live Gateway refuses any transfer worth less than $5 (`amount_below_minimum`), which the first real gift ran into. So gifts start at $10, a first payment under $6 is not spent, and a gift that falls under $5 is held with a plain message until the giver tops it up: USDC sent to the same address buys more of the same stock.
 - **One gift, one mover.** A lock per gift means two requests can never advance the same gift at once; double claims are refused.
 - **Refunds are automatic.** A scheduled sweep (`/api/cron/sweep`) settles late payments, finishes stuck steps and refunds gifts that expired unclaimed.
 - **Link secrets are never stored.** The recipient link is derived from the giver's private link; only hashes are kept. Sessions are httpOnly cookies, opened by signing a one-time challenge with the device key.
@@ -122,7 +123,7 @@ curl -X POST http://127.0.0.1:4011/deposit -d '{"address":"<the gift address>","
 ## Tests
 
 ```bash
-npm test          # 19 tests against the mock Gateway
+npm test          # 21 tests against the mock Gateway
 npm run typecheck
 npm run lint
 ```
