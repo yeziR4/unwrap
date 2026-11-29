@@ -389,7 +389,9 @@ async function stepBuying(gift: Gift) {
   }
 }
 
-async function finishClaim(gift: Gift, explorerUrl?: string | null) {
+async function finishClaim(gift: Gift, explorerUrl?: string | null, received?: string | null) {
+  // True Markets takes its transfer fee out of what is sent: record what actually arrived.
+  if (received && isPositive(received)) gift.shares = received;
   gift.status = "claimed";
   gift.claim!.completedAt = now();
   gift.claim!.explorerUrl = explorerUrl ?? undefined;
@@ -422,7 +424,7 @@ async function stepClaiming(gift: Gift) {
     return;
   }
   const transfer = await gateway.getTransfer(gift.gatewayUserId!, claim.transferId);
-  if (transfer.status === "completed") return finishClaim(gift, transfer.explorer_url);
+  if (transfer.status === "completed") return finishClaim(gift, transfer.explorer_url, transfer.received);
   const age = Date.now() - Date.parse(claim.startedAt);
   if (transfer.status === "failed" || (transfer.status === "awaiting_signature" && age > STALE_UNSIGNED_MS)) {
     log(gift, "claim_failed", transfer.failure_reason || "The transfer did not go through");
@@ -710,7 +712,7 @@ export async function claimGift(claimToken: string, wallet: Wallet): Promise<Gif
     const signer = signerFor(gift);
     try {
       const done = await gateway.executeTransfer(userId, transfer.id, transfer.payloads.map((p) => stamp(signer, p.payload)));
-      if (done.status === "completed") await finishClaim(gift, done.explorer_url);
+      if (done.status === "completed") await finishClaim(gift, done.explorer_url, done.received);
       else if (done.status === "failed") {
         gift.status = "ready";
         gift.claim = undefined;

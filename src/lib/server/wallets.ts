@@ -399,9 +399,20 @@ export async function executeAction(wallet: Wallet, actionId: string, signatures
           return { status: "pending", link: null as string | null };
         }
         if (error.outcomeUnknown) {
-          // Never execute twice. The wallet page shows the real outcome from the Gateway.
+          // Never execute twice. Settle by reading what True Markets actually has.
           await store.del(`action:${actionId}`);
-          return { status: "pending", link: null as string | null };
+          const userId = wallet.gatewayUserId;
+          const seen =
+            action.kind === "sell" && action.orderId
+              ? await gateway.getOrder(userId, action.orderId).then((order) => ({ status: order.status as string, link: order.explorer_url ?? null }), () => null)
+              : action.kind === "withdraw" && action.transferId
+                ? await gateway.getTransfer(userId, action.transferId).then((transfer) => ({ status: transfer.status as string, link: transfer.explorer_url ?? null }), () => null)
+                : null;
+          // Still unsigned on their side: the request never arrived, so nothing moved.
+          if (seen && (seen.status === "initialized" || seen.status === "awaiting_signature")) {
+            throw new AppError("not_sent", "The connection dropped before this reached True Markets. Nothing was sold or sent. Try again.", 503);
+          }
+          return seen ?? { status: "unknown", link: null as string | null };
         }
       }
       throw error;

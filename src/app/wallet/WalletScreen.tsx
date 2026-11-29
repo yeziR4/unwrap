@@ -291,14 +291,18 @@ export function WalletScreen() {
         {flow?.step === "done" && (
           <div className="space-y-4 text-center">
             <p className="text-4xl" aria-hidden="true">
-              {["complete", "completed"].includes(flow.status) ? "✅" : "⏳"}
+              {["complete", "completed"].includes(flow.status) ? "✅" : ["unknown", "failed", "canceled"].includes(flow.status) ? "⚠️" : "⏳"}
             </p>
             <p className="font-semibold">
               {["complete", "completed"].includes(flow.status)
                 ? flow.kind === "sell"
                   ? "Sold. The cash is in your wallet."
                   : "Sent."
-                : "Submitted. It will show in your activity once it settles."}
+                : flow.status === "unknown"
+                  ? "We lost the connection, so we cannot tell yet whether this went through. Check your holdings in a minute before trying again."
+                  : ["failed", "canceled"].includes(flow.status)
+                    ? "It did not go through. Nothing was sold or sent."
+                    : "Submitted. It will show in your activity once it settles."}
             </p>
             {flow.link && (
               <a href={flow.link} target="_blank" rel="noreferrer" className="inline-block text-sm font-semibold text-pine underline underline-offset-4">
