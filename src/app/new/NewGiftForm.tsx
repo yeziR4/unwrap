@@ -212,7 +212,7 @@ export function NewGiftForm() {
             <Step n={2} /> Choose an amount
           </h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            {AMOUNTS.map((value) => (
+            {AMOUNTS.filter((value) => value >= min && value <= max).map((value) => (
               <button
                 key={value}
                 type="button"
