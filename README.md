@@ -94,7 +94,7 @@ There is no test mode on Gateway, so the failure handling is the product.
 
 **Demo gift (no money, about a minute):** press *Try a demo gift*. It runs the whole flow on live True Markets prices: create, "pay", unwrap, claim into a device wallet, sell. Demo holdings are labelled DEMO everywhere and never touch an order or a transfer.
 
-**Real gift:** press *Send a gift*, pay the USDC, share the link.
+**Real gift:** press *Send a gift*, pay the USDC, share the link. On 2 December 2026 one gift went from payment to cash-out on the live site in about five minutes: bought, delivered to a wallet made in the recipient's browser, sold and withdrawn to an outside wallet, the last two signed on the recipient's device. The orders and on-chain links are in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
 Tokenized stocks are not offered in the United States, the United Kingdom and some other countries. Unwrap reads the live restrictions list and offers the demo there instead.
 
@@ -142,7 +142,8 @@ The app is a standard Next.js project.
 ## Known limits, and what comes next
 
 - **The recipient's key lives in one browser.** Clearing that browser's data removes it, and with a two-approval wallet nobody else can sign. The wallet says so plainly and offers "send to another wallet". The fix is passkeys: Gateway's user creation already accepts a WebAuthn attestation, which would move the key into the device's synced credential store.
-- **A wallet per gift needs room to open wallets.** True Markets caps the users an organization may create (a new one gets 5; support raises it), and every gift and every recipient is a user. The real orders in the submission notes used all 5, so until the cap is raised the public site offers the demo gift and says why. Recycling the wallets of finished gifts would stretch a cap, but the design assumes a production allowance.
+- **A wallet per gift needs room to open wallets.** True Markets caps the users an organization may create (a new one gets 5; support raises it), and every gift and every recipient is a user. The first real orders used all 5 on submission day; True Markets raised the cap on request, and the public site accepts real gifts again. If the cap is reached, the site offers the demo gift and says why. Recycling the wallets of finished gifts would stretch a cap, but the design assumes a production allowance.
+- **Refunds have not run with real money.** Buying, topping up, delivery, a device-signed sell and a device-signed withdrawal are all proven on the live Gateway (see the submission notes). The automatic refund of an unclaimed gift is covered by tests against the mock only.
 - **Givers pay in USDC on Solana.** Gateway's ramp endpoints would let a giver pay by card.
 - **One chain.** Gifts settle on Solana (xStocks and Ondo listings). The catalog also lists stocks on Base and Robinhood Chain.
 - **The mock is not the Gateway.** It is written from the public specs; the live integration is proven by real orders (see the submission notes).

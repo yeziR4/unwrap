@@ -54,9 +54,22 @@ REAL ORDERS
 - Delivery (29 Nov 2026): the recipient claimed in a second browser. A device key was created there, a new Gateway user was registered with it as signer, and a Gateway transfer sent the gift's 0.01992201 MSFTX to its wallet in 1.5 seconds (0.01969585 arrived after the transfer fee). Transfer 743a4d1d-491d-46d9-9b96-8e2fd7e4acae. https://solscan.io/tx/5fWno1i7jLvHgx99SNqgqXHsGF7krvJqbyQ1gXUPhfnqzfZ2RKCHtAG55Pj9qKBRxrRRJXfnT153dLLq2tpnjkgm
 - Sell (29 Nov 2026): the recipient sold all 0.01969585 MSFTX for 9.78 USDC from their wallet. True Markets returned an unsigned order, the browser signed it with its device key, and only then did it execute. https://solscan.io/tx/469BGNU5b47tjAP2e6DUoKEhb1yprHD5CQ1j6B4hqVmia8rg8QMBJLtvod7BihjZHi9PNB4Hka5qQiM9LoKHJjhd
 
+- Withdrawal (29 Nov 2026): the recipient sent the 9.78436 USDC to an outside Solana wallet. The browser signed the transfer with its device key; 9.783604 USDC arrived about 4 seconds later. Transfer 3f290010-bc57-4fd0-82bf-5e996e0aeaf9. https://solscan.io/tx/43T1LhJpfut7LxT44xdrQJ6yzskDVjk2NNtjGgUV4PLbdFQY9bXZPLsQrZgxMdjHG2dnf5jgCF3m9MdMZkz5NCxR
+
+THE WHOLE JOURNEY ON THE LIVE SITE (2 Dec 2026)
+
+After the submission closed, one gift was taken from payment to cash-out on https://unwrap-rouge.vercel.app in about five minutes:
+
+- Buy: 10.50 USDC landed at 15:04:15 UTC and Unwrap bought 0.03120802 GLDX at $336.45, fee $0.0525. Gateway order 2ad3e2ae-63a2-4def-ad25-b84fbecbf2bc. https://solscan.io/tx/2KWUpDSKxq7EQMhnw5zLWc5R1iFvT11W5bKFK6NqNejGJGFYJfU85R6EkkhCNQWhCDuvLEnH9mHoseXqQopiggC5
+- Delivery: the recipient claimed in a second browser and the gift reached their new wallet in 1.3 seconds (0.03086898 GLDX arrived after the transfer fee). Transfer d425e145-fdd0-461c-9a68-baa984b3b9be. https://solscan.io/tx/3tyA2k4pHsvY6uX6mFa66tK3xzq34xrc6UvahdgVGGHCJPE3VK4VnN9tZ76pP5d8gBe84nepX7qaXCURKjVaDRjv
+- Sell: signed on the recipient's device, all 0.03086898 GLDX sold at $333.19, fee $0.0517. Gateway order 8a99a8e0-2447-460a-b796-5fbf7c85cc70. https://solscan.io/tx/4VgCCtYLPzdyR45L3ygGY59dooKJX1x5UXeQvCEL5yn5WcfqAdynJUoVKgWz6tmnxbMxkfZDERkpaQMSRCsFQcxk
+- Withdrawal: signed on the recipient's device, 10.285186 USDC sent to an outside Solana wallet; 10.171789 USDC arrived about 6 seconds later. Transfer d3c82286-155d-4fbd-8219-164d8455c64f. https://solscan.io/tx/4zeAQEC1UjFwF1ghHPDtHBu24z7gHA6YCi9yHhE5uWMdPMmtDnm8zGHZG1o1dJQ3ATHrmZ62w9VmGSAzyZhCBMzL
+
+Still not exercised with real money: the automatic refund of an unclaimed gift.
+
 A NOTE FOR JUDGES TRYING A REAL GIFT
 
-A new True Markets organization may create 5 users, and in Unwrap every gift and every recipient is one. The real orders above used all 5, so the live site currently offers the demo gift (same flow, live prices) and says why. Raising the cap on our organization is all it needs to accept real gifts again.
+Real gifts work on the live site, from $10 to $50, paid in USDC on Solana. A new True Markets organization may create 5 users, and in Unwrap every gift and every recipient is one; the first real orders used all 5 on submission day, and True Markets raised the cap on request the next day. If the cap is ever reached again, the site says so and offers the demo gift (same flow, live prices). From the United States, the United Kingdom and other countries where tokenized stocks are not offered, the site offers the demo gift only.
 
 NEW VS PRE-EXISTING
 
